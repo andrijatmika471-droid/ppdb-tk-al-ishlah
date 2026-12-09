@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPDB TK Al-Ishlah Bina Auladika - Tahun Ajaran 2027/2028</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              green: '#15803d',
+              lightGreen: '#8cc63f',
+              blue: '#0b6fb5',
+              dark: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Gaya dasar aplikasi */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Gaya Kertas A4 untuk Pratinjau & Cetak */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      margin: 0 auto 24px auto;
+    }
+
+    /* Watermark logo di tengah kertas */
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .watermark-layer svg {
+      opacity: 0.18;
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Garis kop surat ganda */
+    .kop-divider {
+      border-top: 3.5px solid #000000;
+      border-bottom: 1px solid #000000;
+      height: 6px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* Wrapper scroll agar pratinjau A4 nyaman dilihat di HP/Tablet */
+    .preview-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    /* Animasi halus untuk toast & modal */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    /* Konfigurasi Cetak A4 Resmi */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #tab-preview {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .preview-scroll-wrapper {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+
+      #print-area {
+        transform: none !important;
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-hidden-page {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- HEADER / NAVIGASI UTAMA (TIDAK IKUT TERCETAK)                       -->
+  <!-- =================================================================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+        <!-- Identitas Sekolah & Status Koneksi -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="header-logo-container" class="w-11 h-11 shrink-0"></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                  PPDB TK Al-Ishlah Bina Auladika
+                </h1>
+                <span id="db-status-badge"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Mode Demo Lokal
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">
+                Sudimampir – Balongan – Indramayu &bull; Tahun Ajaran 2027/2028
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Auth Admin (tampil di kanan pada layar kecil) -->
+          <div class="lg:hidden">
+            <button type="button" id="auth-btn-mobile" onclick="handleHeaderAuthClick()"
+              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+              Login Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigasi Tab & Tombol Admin Desktop -->
+        <div class="flex items-center gap-2">
+          <nav class="flex-1 lg:flex-none flex items-center bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto">
+            <button type="button" onclick="switchTab('form')" id="btn-tab-form"
+              class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              Isi Formulir
+            </button>
+            <button type="button" onclick="switchTab('preview')" id="btn-tab-preview"
+              class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Pratinjau & Cetak
+            </button>
+            <button type="button" onclick="switchTab('list')" id="btn-tab-list"
+              class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Daftar Pendaftar
+              <span id="badge-count" class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-600 text-white font-bold">🔒</span>
+            </button>
+          </nav>
+
+          <button type="button" id="auth-btn-desktop" onclick="handleHeaderAuthClick()"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Login Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- KONTEN UTAMA                                                        -->
+  <!-- =================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Banner Info Mode Demo (Otomatis hilang jika Supabase URL & Key sudah diisi) -->
+    <div id="demo-banner" class="no-print hidden mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="text-xs sm:text-sm text-amber-900">
+          <strong class="font-bold">Mode Demo Lokal Aktif:</strong>
+          Database Supabase belum dihubungkan. Untuk menyimpan data online permanen, tempelkan <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> pada bagian atas <code>&lt;script&gt;</code> di file <code>index.html</code> ini.
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- TAB 1: FORMULIR INPUT DATA                                      -->
+    <!-- =============================================================== -->
+    <section id="tab-form" class="no-print space-y-6">
+      <!-- Bar Aksi Cepat -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="edit-mode-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Pendaftar Baru
+            </span>
+            <span class="text-xs text-slate-400">Semua perubahan otomatis masuk ke Pratinjau Cetak</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 mt-1">Pengisian Data Calon Peserta Didik Baru</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="resetToNewForm()"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            + Formulir Baru
+          </button>
+          <button type="button" id="btn-save-top" onclick="saveCurrentRegistration()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span class="save-btn-label">Simpan Pendaftar</span>
+          </button>
+          <button type="button" onclick="openPreviewAndPrint(false)"
+            class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Lihat & Cetak
+          </button>
+        </div>
+      </div>
+
+      <form id="ppdb-form" onsubmit="event.preventDefault(); saveCurrentRegistration();" class="space-y-6">
+        <!-- BAGIAN 0: INFORMASI PENDAFTARAN (SAMPUL) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-sky-700 to-emerald-700 px-5 py-3.5 text-white flex items-center justify-between">
+            <h3 class="font-bold text-sm sm:text-base">Informasi Pendaftaran & Tahun Ajaran</h3>
+            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">Halaman 1, 2 & 3</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Nomor Pendaftaran <span class="font-normal text-emerald-600">(Otomatis)</span>
+              </label>
+              <input type="text" id="input-no-pendaftaran" data-field="noPendaftaran" readonly tabindex="-1"
+                placeholder="Otomatis saat disimpan"
+                class="w-full rounded-xl border border-slate-200 bg-slate-100 text-slate-700 font-bold px-3.5 py-2.5 text-sm cursor-not-allowed select-none focus:outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Terisi otomatis oleh sistem &amp; tidak bisa diubah.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun Ajaran *</label>
+              <input type="text" data-field="tahunAjaran" placeholder="2027/2028"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Pendaftaran</label>
+              <input type="date" data-field="tanggalDaftar"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN A: KETERANGAN CALON PESERTA DIDIK -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">A. Keterangan Calon Peserta Didik</h3>
+            <span class="text-xs text-slate-500">Halaman 1 & 2</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">1. Nama Lengkap *</label>
+              <input type="text" data-field="namaLengkap" placeholder="Nama lengkap sesuai Akta/KK"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">2. Nama Panggilan</label>
+              <input type="text" data-field="namaPanggilan" placeholder="Nama panggilan sehari-hari"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">3. Jenis Kelamin *</label>
+              <select data-field="jenisKelamin"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Laki-Laki">Laki-Laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">4. NIK (Nomor Induk Kependudukan - 16 Digit)</label>
+              <input type="text" maxlength="16" data-field="nikAnak" placeholder="Contoh: 321214940101930001"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">5a. Tempat Lahir</label>
+              <input type="text" data-field="tempatLahir" placeholder="Contoh: Indramayu"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">5b. Tanggal Lahir</label>
+              <input type="date" data-field="tanggalLahir"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">6. Agama</label>
+              <select data-field="agama"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Islam">Islam</option>
+                <option value="Kristen">Kristen</option>
+                <option value="Katolik">Katolik</option>
+                <option value="Hindu">Hindu</option>
+                <option value="Buddha">Buddha</option>
+                <option value="Konghucu">Konghucu</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">8. Tempat Tinggal</label>
+              <select data-field="tempatTinggal"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Bersama orang Tua">Bersama orang Tua</option>
+                <option value="Bersama Wali">Bersama Wali</option>
+                <option value="Bersama Kakek/Nenek">Bersama Kakek/Nenek</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <!-- 7. Alamat Tempat Tinggal Anak -->
+            <div class="md:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">7. Alamat Tempat Tinggal Calon Peserta Didik</div>
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Blok / Jalan</label>
+                  <input type="text" data-field="alamatAnakJalan" placeholder="Contoh: Blok Tajug Ds. Sudimampir"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-1">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">RT</label>
+                  <input type="text" data-field="alamatAnakRT" placeholder="01"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-1">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">RW</label>
+                  <input type="text" data-field="alamatAnakRW" placeholder="01"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Ds. / Kel.</label>
+                  <input type="text" data-field="alamatAnakDesa" placeholder="Sudimampir"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Kecamatan</label>
+                  <input type="text" data-field="alamatAnakKec" placeholder="Balongan"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Kabupaten / Kota</label>
+                  <input type="text" data-field="alamatAnakKab" placeholder="Indramayu"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">9. Mode Transportasi Ke Sekolah</label>
+              <select data-field="transportasi"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Motor">Motor</option>
+                <option value="Jalan Kaki">Jalan Kaki</option>
+                <option value="Sepeda">Sepeda</option>
+                <option value="Mobil Pribadi">Mobil Pribadi</option>
+                <option value="Angkutan Umum">Angkutan Umum</option>
+                <option value="Antar Jemput">Antar Jemput</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">10. No. Telp. / HP yang Bisa Dihubungi</label>
+              <input type="tel" data-field="noHp" placeholder="08xxxxxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">11. No. KPS / KKS (jika menerima)</label>
+              <input type="text" data-field="noKps" placeholder="Kosongkan jika tidak menerima"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN B: KETERANGAN ORANG TUA KANDUNG -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">B. Keterangan Orang Tua Kandung</h3>
+            <span class="text-xs text-slate-500">Halaman 2</span>
+          </div>
+          <div class="p-5 space-y-5">
+            <!-- Grid Ayah & Ibu berdampingan -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Kolom Ayah -->
+              <div class="bg-sky-50/60 border border-sky-200/80 rounded-xl p-4 space-y-3">
+                <div class="font-bold text-sky-900 text-sm border-b border-sky-200 pb-2">Data Ayah Kandung</div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">1a. Nama Lengkap Ayah</label>
+                  <input type="text" data-field="namaAyah" placeholder="Nama lengkap ayah"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">2a. NIK Ayah</label>
+                    <input type="text" maxlength="16" data-field="nikAyah" placeholder="16 digit NIK"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">3a. Tahun Lahir</label>
+                    <input type="number" data-field="tahunLahirAyah" placeholder="1993"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">4a. Pendidikan Terakhir</label>
+                    <select data-field="pendidikanAyah"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      <option value="Tidak Sekolah">Tidak Sekolah</option>
+                      <option value="SD/Sederajat">SD/Sederajat</option>
+                      <option value="SMP/Sederajat">SMP/Sederajat</option>
+                      <option value="SMA/SMK/Sederajat">SMA/SMK/Sederajat</option>
+                      <option value="D1/D2/D3">D1/D2/D3</option>
+                      <option value="D4/S1">D4/S1</option>
+                      <option value="S2">S2</option>
+                      <option value="S3">S3</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">5a. Pekerjaan</label>
+                    <input type="text" data-field="pekerjaanAyah" placeholder="Wiraswasta / PNS / Petani"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">7a. Penghasilan / Bulan</label>
+                    <select data-field="penghasilanAyah"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      <option value="Tidak Berpenghasilan">Tidak Berpenghasilan</option>
+                      <option value="Rp. 100.000 - Rp.1.000.000">Rp. 100.000 - Rp.1.000.000</option>
+                      <option value="Rp. 1.000.000 - Rp. 2.000.000">Rp. 1.000.000 - Rp. 2.000.000</option>
+                      <option value="Rp. 2.000.000 - Rp. 5.000.000">Rp. 2.000.000 - Rp. 5.000.000</option>
+                      <option value="Lebih dari Rp. 5.000.000">Lebih dari Rp. 5.000.000</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">8a. Keterangan</label>
+                    <select data-field="keteranganAyah"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                      <option value="Masih Hidup">Masih Hidup</option>
+                      <option value="Sudah Meninggal">Sudah Meninggal</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kolom Ibu -->
+              <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 space-y-3">
+                <div class="font-bold text-emerald-900 text-sm border-b border-emerald-200 pb-2">Data Ibu Kandung</div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">1b. Nama Lengkap Ibu</label>
+                  <input type="text" data-field="namaIbu" placeholder="Nama lengkap ibu"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">2b. NIK Ibu</label>
+                    <input type="text" maxlength="16" data-field="nikIbu" placeholder="16 digit NIK"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">3b. Tahun Lahir</label>
+                    <input type="number" data-field="tahunLahirIbu" placeholder="1997"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">4b. Pendidikan Terakhir</label>
+                    <select data-field="pendidikanIbu"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Tidak Sekolah">Tidak Sekolah</option>
+                      <option value="SD/Sederajat">SD/Sederajat</option>
+                      <option value="SMP/Sederajat">SMP/Sederajat</option>
+                      <option value="SMA/SMK/Sederajat">SMA/SMK/Sederajat</option>
+                      <option value="D1/D2/D3">D1/D2/D3</option>
+                      <option value="D4/S1">D4/S1</option>
+                      <option value="S2">S2</option>
+                      <option value="S3">S3</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">5b. Pekerjaan</label>
+                    <input type="text" data-field="pekerjaanIbu" placeholder="Ibu Rumah Tangga / Wiraswasta"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">7b. Penghasilan / Bulan</label>
+                    <select data-field="penghasilanIbu"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Tidak Berpenghasilan">Tidak Berpenghasilan</option>
+                      <option value="Rp. 100.000 - Rp.1.000.000">Rp. 100.000 - Rp.1.000.000</option>
+                      <option value="Rp. 1.000.000 - Rp. 2.000.000">Rp. 1.000.000 - Rp. 2.000.000</option>
+                      <option value="Rp. 2.000.000 - Rp. 5.000.000">Rp. 2.000.000 - Rp. 5.000.000</option>
+                      <option value="Lebih dari Rp. 5.000.000">Lebih dari Rp. 5.000.000</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">8b. Keterangan</label>
+                    <select data-field="keteranganIbu"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Masih Hidup">Masih Hidup</option>
+                      <option value="Sudah Meninggal">Sudah Meninggal</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Alamat Tempat Tinggal Orang Tua -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">6. Alamat Tempat Tinggal Orang Tua</div>
+                <button type="button" onclick="copyAnakAddressToOrtu()"
+                  class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-100 hover:bg-sky-200 px-3 py-1.5 rounded-lg transition">
+                  Samakan dengan Alamat Anak
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Blok / Jalan</label>
+                  <input type="text" data-field="alamatOrtuJalan" placeholder="Contoh: Blok Tajug Ds. Sudimampir"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-1">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">RT</label>
+                  <input type="text" data-field="alamatOrtuRT" placeholder="01"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-1">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">RW</label>
+                  <input type="text" data-field="alamatOrtuRW" placeholder="01"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Ds. / Kel.</label>
+                  <input type="text" data-field="alamatOrtuDesa" placeholder="Sudimampir"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Kecamatan</label>
+                  <input type="text" data-field="alamatOrtuKec" placeholder="Balongan"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Kabupaten / Kota</label>
+                  <input type="text" data-field="alamatOrtuKab" placeholder="Indramayu"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 9, 10, 11 Keluarga -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">9a. Anak ke-</label>
+                <input type="number" min="1" data-field="anakKe" placeholder="1"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">9b. Dari ... bersaudara</label>
+                <input type="number" min="1" data-field="dariBersaudara" placeholder="2"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">10. Jumlah Saudara Kandung</label>
+                <input type="number" min="0" data-field="jumlahSaudara" placeholder="2"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">11. Status Orang Tua</label>
+                <select data-field="statusOrtu"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Keduanya Masih Ada">Keduanya Masih Ada</option>
+                  <option value="Yatim (Ayah Meninggal)">Yatim (Ayah Meninggal)</option>
+                  <option value="Piatu (Ibu Meninggal)">Piatu (Ibu Meninggal)</option>
+                  <option value="Yatim Piatu">Yatim Piatu</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN C: KELENGKAPAN & LAMPIRAN (PANITIA PPDB) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">C. Kelengkapan Berkas & Pembayaran (Diisi Panitia)</h3>
+            <span class="text-xs text-slate-500">Halaman 1 & 2</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Checklist 8 Item Halaman 1 -->
+            <div class="space-y-2.5">
+              <p class="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Checklist Sampul (Halaman 1)</p>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekPasFoto" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Pas photo 3 x 4 cm jumlah 5 lembar</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekAkta" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Akta Kelahiran / Surat Ket. Lahir</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekKK" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Kartu Keluarga (KK)</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekSeragamOlahraga" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Pelunasan Seragam Olah Raga</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekBayarDaftar" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Pembayaran Pendaftaran</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekKtpOrtu" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">KTP Orang Tua (Ayah & Ibu/Wali)</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekSeragamSekolah" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">Pelunasan Seragam Sekolah</span>
+              </label>
+              <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" data-check="cekSpp" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-sm text-slate-700">SPP Bulan Pertama</span>
+              </label>
+            </div>
+
+            <!-- Status Lampiran Halaman 2 -->
+            <div class="space-y-3">
+              <p class="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Status Lampiran Formulir (Halaman 2)</p>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">1. Pas photo 3 x 4 cm (5 lembar berwarna)</label>
+                  <select data-field="lampiranFoto" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Biarkan kosong ( ada / belum )</option>
+                    <option value="ada">Ada</option>
+                    <option value="belum">Belum</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">2. Akta Kelahiran / Surat Ket. Lahir (2 lembar FC)</label>
+                  <select data-field="lampiranAkta" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Biarkan kosong ( ada / belum )</option>
+                    <option value="ada">Ada</option>
+                    <option value="belum">Belum</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">3. Kartu Keluarga / KK (2 lembar FC)</label>
+                  <select data-field="lampiranKK" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Biarkan kosong ( ada / belum )</option>
+                    <option value="ada">Ada</option>
+                    <option value="belum">Belum</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">4. KTP Orang Tua Ayah & Ibu/Wali (1 lembar FC)</label>
+                  <select data-field="lampiranKtp" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Biarkan kosong ( ada / belum )</option>
+                    <option value="ada">Ada</option>
+                    <option value="belum">Belum</option>
+                  </select>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 italic">
+                Tips: Orang tua boleh mengosongkan bagian ini untuk diisi panitia saat penyerahan berkas fisik.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN D: SURAT PERMOHONAN & RINCIAN BIAYA (HALAMAN 3) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">D. Surat Permohonan & Kesanggupan Biaya</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="fillPemohonFrom('ayah')"
+                class="text-xs font-semibold bg-sky-100 hover:bg-sky-200 text-sky-800 px-3 py-1.5 rounded-lg transition">
+                Isi dari Data Ayah
+              </button>
+              <button type="button" onclick="fillPemohonFrom('ibu')"
+                class="text-xs font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg transition">
+                Isi dari Data Ibu
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Identitas Penandatangan / Pemohon -->
+            <div class="space-y-3">
+              <p class="text-xs font-bold text-slate-600 uppercase tracking-wide">Identitas Orang Tua / Wali Pemohon</p>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemohon (Penandatangan)</label>
+                <input type="text" data-field="pemohonNama" placeholder="Nama lengkap orang tua/wali"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pekerjaan</label>
+                  <input type="text" data-field="pemohonPekerjaan" placeholder="Pekerjaan pemohon"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">No. Telp / HP</label>
+                  <input type="tel" data-field="pemohonTelp" placeholder="08xxxxxxxxxx"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Jalan / Blok</label>
+                <input type="text" data-field="pemohonJalan" placeholder="Jl. / Blok..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Desa / Kelurahan</label>
+                  <input type="text" data-field="pemohonDesa" placeholder="Sudimampir"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">RT / RW</label>
+                  <input type="text" data-field="pemohonRtRw" placeholder="01 / 01"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan</label>
+                  <input type="text" data-field="pemohonKec" placeholder="Balongan"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kabupaten / Kota</label>
+                  <input type="text" data-field="pemohonKab" placeholder="Indramayu"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Provinsi</label>
+                  <input type="text" data-field="pemohonProv" placeholder="Jawa Barat"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Rincian Biaya -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-slate-600 uppercase tracking-wide">Rincian Kesanggupan Biaya (Rp)</p>
+                <span class="text-[11px] text-slate-400">Kosongkan bila ingin diisi tulis tangan</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">a. Uang Pendaftaran</label>
+                  <input type="number" min="0" data-field="biayaPendaftaran" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">b. Uang Pendidikan</label>
+                  <input type="number" min="0" data-field="biayaPendidikan" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">c. Uang Seragam Batik</label>
+                  <input type="number" min="0" data-field="biayaBatik" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">d. Uang Seragam Sekolah</label>
+                  <input type="number" min="0" data-field="biayaSeragamSekolah" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">e. Uang Seragam Olahraga</label>
+                  <input type="number" min="0" data-field="biayaOlahraga" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">f. Uang Majalah</label>
+                  <input type="number" min="0" data-field="biayaMajalah" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">g. Alat Tulis</label>
+                  <input type="number" min="0" data-field="biayaAlatTulis" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-900">Jumlah Total Biaya</span>
+                <span id="form-total-biaya" class="text-base font-extrabold text-emerald-700">Rp 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Simpan Bawah -->
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pb-6">
+          <button type="button" onclick="resetToNewForm()"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            Bersihkan / Buat Baru
+          </button>
+          <button type="submit" id="btn-save-bottom"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+            <span class="save-btn-label">Simpan Data Pendaftar</span>
+          </button>
+          <button type="button" onclick="openPreviewAndPrint(true)"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Simpan & Cetak Formulir
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 2: PRATINJAU & CETAK 3 HALAMAN A4                           -->
+    <!-- =============================================================== -->
+    <section id="tab-preview" class="hidden space-y-5">
+      <!-- Toolbar Kontrol Pratinjau & Cetak (Tidak ikut cetak) -->
+      <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 uppercase mr-1">Filter Halaman:</span>
+          <button type="button" onclick="setPageFilter('all')" id="filter-all"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Semua (3 Hal)</button>
+          <button type="button" onclick="setPageFilter('1')" id="filter-1"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Hal 1: Sampul</button>
+          <button type="button" onclick="setPageFilter('2')" id="filter-2"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Hal 2: Formulir</button>
+          <button type="button" onclick="setPageFilter('3')" id="filter-3"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Hal 3: Surat Permohonan</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('form')"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            &larr; Kembali Edit
+          </button>
+          <button type="button" onclick="window.print()"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Cetak / Simpan PDF (A4)
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Kertas A4 (Di-render dinamis oleh JS) -->
+      <div class="preview-scroll-wrapper">
+        <div id="print-area"></div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 3: DAFTAR PENDAFTAR (KHUSUS AKUN ADMIN)                     -->
+    <!-- =============================================================== -->
+    <section id="tab-list" class="no-print hidden space-y-5">
+
+      <!-- Gate Login Admin (Muncul selama belum login sebagai Admin) -->
+      <div id="panitia-login-gate" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900">Khusus Admin PPDB</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Hanya akun Admin yang diizinkan melihat daftar pendaftaran, mengubah data, dan mengunduh (Ekspor CSV) data pendaftar.
+          </p>
+        </div>
+
+        <!-- Petunjuk Akun Demo (Otomatis disembunyikan saat Supabase Online aktif) -->
+        <div id="demo-admin-hint" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1">
+          <div class="font-bold">Akun Admin (Mode Demo Lokal):</div>
+          <div>Email: <code class="font-semibold">admin@tkalishlah.sch.id</code></div>
+          <div>Password: <code class="font-semibold">admin2027</code></div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); submitLoginForm('gate');" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Admin</label>
+            <input type="email" id="gate-login-email" required placeholder="admin@tkalishlah.sch.id"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password Admin</label>
+            <input type="password" id="gate-login-password" required placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button type="submit" id="gate-login-btn"
+            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+            Masuk sebagai Admin
+          </button>
+        </form>
+      </div>
+
+      <!-- Konten Daftar Pendaftar -->
+      <div id="panitia-list-content" class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Daftar Calon Peserta Didik Terdaftar</h2>
+            <p id="list-subtitle" class="text-xs text-slate-500 mt-0.5">
+              Kelola data pendaftar, buka kembali untuk dicetak, atau ekspor ke Excel/CSV.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="search-input" oninput="renderListTable()" placeholder="Cari nama / no. daftar..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-52" />
+            <button type="button" id="btn-refresh-db" onclick="loadRegistrantsFromSupabase()"
+              class="hidden px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Segarkan
+            </button>
+            <button type="button" onclick="exportToCSV()"
+              class="px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Unduh CSV (Admin)
+            </button>
+            <button type="button" onclick="resetToNewForm(); switchTab('form');"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              + Tambah Pendaftar
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabel Responsif -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                  <th class="py-3.5 px-4">No. Daftar</th>
+                  <th class="py-3.5 px-4">Nama Calon Siswa</th>
+                  <th class="py-3.5 px-4">L/P</th>
+                  <th class="py-3.5 px-4">Orang Tua (Ayah / Ibu)</th>
+                  <th class="py-3.5 px-4">No. HP</th>
+                  <th class="py-3.5 px-4">Kelengkapan</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="registrants-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="empty-list-state" class="hidden py-12 text-center text-slate-400">
+            <p class="font-semibold text-slate-600">Belum ada data pendaftar yang cocok.</p>
+            <p class="text-xs mt-1">Klik tombol "+ Tambah Pendaftar" untuk mulai mengisi formulir baru.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL LOGIN ADMIN (UNTUK TOMBOL HEADER)                             -->
+  <!-- =================================================================== -->
+  <div id="login-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-fade-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Login Admin PPDB</h3>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">
+        Hanya akun Admin yang dapat melihat daftar pendaftar dan mengunduh rekap CSV.
+      </p>
+      <div id="modal-demo-admin-hint" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-900 space-y-0.5">
+        <div class="font-bold">Mode Demo Lokal:</div>
+        <div>Email: <code>admin@tkalishlah.sch.id</code> &bull; Sandi: <code>admin2027</code></div>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLoginForm('modal');" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email Admin</label>
+          <input type="email" id="modal-login-email" required placeholder="admin@tkalishlah.sch.id"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password Admin</label>
+          <input type="password" id="modal-login-password" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeLoginModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            Batal
+          </button>
+          <button type="submit" id="modal-login-btn"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            Masuk Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- CUSTOM MODAL KONFIRMASI (MENGGANTIKAN confirm())                    -->
+  <!-- =================================================================== -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-fade-up space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1">Apakah Anda yakin?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="button" id="confirm-yes-btn"
+          class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TOAST NOTIFICATION (MENGGANTIKAN alert())                           -->
+  <!-- =================================================================== -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT UTAMA APLIKASI + INTEGRASI SUPABASE                      -->
+  <!-- =================================================================== -->
+  <script>
+    // =====================================================================
+    // 0. KONFIGURASI SUPABASE & AKUN ADMIN TUNGGAL
+    // =====================================================================
+    // Ambil dari Dashboard Supabase > Project Settings > API / Data API
+    const SUPABASE_URL = 'https://nhehcjmjppxvrjxndqtm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_aTKQjdd0gsim31gZnwKiAA_1621f8I8';
+    const SUPABASE_TABLE = 'pendaftar_ppdb';
+    const SUPABASE_REGISTER_RPC = 'daftar_ppdb_otomatis';
+
+    // Email Admin tunggal yang diizinkan melihat daftar & mengunduh CSV
+    // Saat online, buat akun dengan email ini di Supabase > Authentication > Users
+    const ADMIN_EMAIL = 'admin@tkalishlah.sch.id';
+    // Password uji coba khusus saat Mode Demo Lokal (tidak dipakai saat Supabase online)
+    const DEMO_ADMIN_PASSWORD = 'admin2027';
+
+    // Deteksi apakah kredensial Supabase sudah diisi
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      SUPABASE_URL.includes('.supabase.co') &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_ANON_KEY.includes('TEMPEL_');
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let isDemoAdminLoggedIn = false;
+    let isSaving = false;
+    let hasPublicSubmittedCurrent = false;
+
+    if (isSupabaseConfigured && window.supabase) {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (err) {
+        console.error('Gagal menginisialisasi Supabase:', err);
+      }
+    }
+
+    // Mengecek apakah pengguna saat ini berstatus Admin resmi
+    function isAdminAuthenticated() {
+      if (supabaseClient) {
+        return Boolean(
+          currentUser &&
+          currentUser.email &&
+          currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+        );
+      }
+      return isDemoAdminLoggedIn;
+    }
+
+    // =====================================================================
+    // 1. GENERATOR LOGO SVG RESMI (TANPA URL EKSTERNAL / BASE64)
+    // =====================================================================
+
+    function getLogoTKSVG(sizeAttr = 'width="100%" height="100%"', uniqueId = 'tk1') {
+      return `
+        <svg viewBox="0 0 220 220" ${sizeAttr} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo TK Islam Al-Ishlah Bina Auladika">
+          <defs>
+            <path id="topArc-${uniqueId}" d="M 38,110 A 72,72 0 1,1 182,110" />
+            <path id="bottomArc-${uniqueId}" d="M 28,110 A 82,82 0 1,0 192,110" />
+            <path id="outerBottomArc-${uniqueId}" d="M 12,112 A 98,98 0 1,0 208,112" />
+          </defs>
+          <circle cx="110" cy="110" r="88" fill="#8cc63f" stroke="#14532d" stroke-width="2.5" />
+          <circle cx="110" cy="110" r="60" fill="#29abe2" stroke="#14532d" stroke-width="2" />
+          <circle cx="110" cy="105" r="42" fill="#facc15" stroke="#1e293b" stroke-width="1.2" />
+          <ellipse cx="110" cy="105" rx="18" ry="42" fill="none" stroke="#1e293b" stroke-width="0.9" />
+          <ellipse cx="110" cy="105" rx="33" ry="42" fill="none" stroke="#1e293b" stroke-width="0.9" />
+          <line x1="68" y1="105" x2="152" y2="105" stroke="#1e293b" stroke-width="0.9" />
+          <path d="M 74,85 Q 110,94 146,85" fill="none" stroke="#1e293b" stroke-width="0.9" />
+          <path d="M 74,125 Q 110,116 146,125" fill="none" stroke="#1e293b" stroke-width="0.9" />
+          <polygon points="110,63 112.5,70 120,70 114,74.5 116.5,81.5 110,77 103.5,81.5 106,74.5 100,70 107.5,70"
+            fill="#ffffff" stroke="#1e293b" stroke-width="1" />
+          <path d="M 84,136 L 84,114 C 84,96 104,90 110,80 C 116,90 136,96 136,114 L 136,136 Z"
+            fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+          <path d="M 88,136 Q 99,129 110,136 Q 121,129 132,136 L 130,145 Q 120,139 110,145 Q 100,139 90,145 Z"
+            fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+          <line x1="110" y1="136" x2="110" y2="145" stroke="#1e293b" stroke-width="1.2" />
+          <polygon points="35,103 36.8,108 42,108 37.8,111 39.4,116 35,113 30.6,116 32.2,111 28,108 33.2,108" fill="#1e293b" />
+          <polygon points="185,103 186.8,108 192,108 187.8,111 189.4,116 185,113 180.6,116 182.2,111 178,108 183.2,108" fill="#1e293b" />
+          <text fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="16" letter-spacing="1.2">
+            <textPath href="#topArc-${uniqueId}" startOffset="50%" text-anchor="middle">TK ISLAM</textPath>
+          </text>
+          <text fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="12.5" letter-spacing="0.4">
+            <textPath href="#bottomArc-${uniqueId}" startOffset="50%" text-anchor="middle">“AL-ISHLAH BINA AULADIKA”</textPath>
+          </text>
+          <text fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="10.2" letter-spacing="0.6">
+            <textPath href="#outerBottomArc-${uniqueId}" startOffset="50%" text-anchor="middle">SUDIMAMPIR-BALONGAN-INDRAMAYU</textPath>
+          </text>
+        </svg>
+      `;
+    }
+
+    function getLogoYayasanSVG(sizeAttr = 'width="100%" height="100%"', uniqueId = 'yys1') {
+      return `
+        <svg viewBox="0 0 220 220" ${sizeAttr} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Yayasan Al-Ishlah Tajug">
+          <defs>
+            <path id="yTopArc-${uniqueId}" d="M 38,110 A 72,72 0 1,1 182,110" />
+            <path id="yBotArc-${uniqueId}" d="M 28,110 A 82,82 0 1,0 192,110" />
+          </defs>
+          <circle cx="110" cy="110" r="95" fill="#7cb342" stroke="#14532d" stroke-width="3" />
+          <circle cx="110" cy="110" r="88" fill="none" stroke="#14532d" stroke-width="1.5" />
+          <circle cx="110" cy="110" r="58" fill="#d9f99d" stroke="#14532d" stroke-width="2" />
+          <polygon points="110,60 113,68 122,68 115,73 117.5,81 110,76 102.5,81 105,73 98,68 107,68" fill="#14532d" />
+          <path d="M 76,134 L 76,108 Q 110,80 144,108 L 144,134 Z" fill="#15803d" stroke="#14532d" stroke-width="1.5" />
+          <path d="M 86,136 Q 98,128 110,136 Q 122,128 134,136 L 132,146 Q 121,139 110,146 Q 99,139 88,146 Z" fill="#ffffff" stroke="#14532d" stroke-width="1.5" />
+          <text fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="0.8">
+            <textPath href="#yTopArc-${uniqueId}" startOffset="50%" text-anchor="middle">YAYASAN AL-ISHLAH</textPath>
+          </text>
+          <text fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="0.5">
+            <textPath href="#yBotArc-${uniqueId}" startOffset="50%" text-anchor="middle">TAJUG - BALONGAN - INDRAMAYU</textPath>
+          </text>
+        </svg>
+      `;
+    }
+
+    // =====================================================================
+    // 2. DATA STATE & TEMPLATE DEFAULT
+    // =====================================================================
+
+    function createEmptyForm(nextNo = '') {
+      const todayISO = new Date().toISOString().split('T')[0];
+      return {
+        id: null,
+        noPendaftaran: String(nextNo),
+        tahunAjaran: '2027/2028',
+        tanggalDaftar: todayISO,
+
+        // Bagian A: Calon Peserta Didik
+        namaLengkap: '',
+        namaPanggilan: '',
+        jenisKelamin: 'Laki-Laki',
+        nikAnak: '',
+        tempatLahir: 'Indramayu',
+        tanggalLahir: '',
+        agama: 'Islam',
+        alamatAnakJalan: '',
+        alamatAnakRT: '',
+        alamatAnakRW: '',
+        alamatAnakDesa: 'Sudimampir',
+        alamatAnakKec: 'Balongan',
+        alamatAnakKab: 'Indramayu',
+        tempatTinggal: 'Bersama orang Tua',
+        transportasi: 'Motor',
+        noHp: '',
+        noKps: '',
+
+        // Bagian B: Orang Tua Kandung
+        namaAyah: '',
+        namaIbu: '',
+        nikAyah: '',
+        nikIbu: '',
+        tahunLahirAyah: '',
+        tahunLahirIbu: '',
+        pendidikanAyah: 'SMA/SMK/Sederajat',
+        pendidikanIbu: 'SMA/SMK/Sederajat',
+        pekerjaanAyah: '',
+        pekerjaanIbu: '',
+        alamatOrtuJalan: '',
+        alamatOrtuRT: '',
+        alamatOrtuRW: '',
+        alamatOrtuDesa: 'Sudimampir',
+        alamatOrtuKec: 'Balongan',
+        alamatOrtuKab: 'Indramayu',
+        penghasilanAyah: 'Rp. 1.000.000 - Rp. 2.000.000',
+        penghasilanIbu: 'Tidak Berpenghasilan',
+        keteranganAyah: 'Masih Hidup',
+        keteranganIbu: 'Masih Hidup',
+        anakKe: '1',
+        dariBersaudara: '1',
+        jumlahSaudara: '0',
+        statusOrtu: 'Keduanya Masih Ada',
+
+        // Bagian C: Kelengkapan & Lampiran
+        cekPasFoto: false,
+        cekAkta: false,
+        cekKK: false,
+        cekSeragamOlahraga: false,
+        cekBayarDaftar: false,
+        cekKtpOrtu: false,
+        cekSeragamSekolah: false,
+        cekSpp: false,
+        lampiranFoto: '',
+        lampiranAkta: '',
+        lampiranKK: '',
+        lampiranKtp: '',
+
+        // Bagian D: Surat Permohonan & Biaya
+        pemohonNama: '',
+        pemohonPekerjaan: '',
+        pemohonJalan: '',
+        pemohonDesa: '',
+        pemohonRtRw: '',
+        pemohonKec: '',
+        pemohonKab: '',
+        pemohonProv: 'Jawa Barat',
+        pemohonTelp: '',
+        biayaPendaftaran: '',
+        biayaPendidikan: '',
+        biayaBatik: '',
+        biayaSeragamSekolah: '',
+        biayaOlahraga: '',
+        biayaMajalah: '',
+        biayaAlatTulis: ''
+      };
+    }
+
+    // Data contoh awal (hanya dipakai pada Mode Demo Lokal sebelum Supabase diisi)
+    const sampleRegistrant = {
+      id: 'sample-3',
+      noPendaftaran: '3',
+      tahunAjaran: '2027/2028',
+      tanggalDaftar: '2026-08-04',
+      namaLengkap: 'andri',
+      namaPanggilan: 'andri',
+      jenisKelamin: 'Laki-Laki',
+      nikAnak: '321214940101930001',
+      tempatLahir: 'Indramayu',
+      tanggalLahir: '2022-01-01',
+      agama: 'Islam',
+      alamatAnakJalan: 'Blok Tajug Ds. Sudimampir',
+      alamatAnakRT: '01',
+      alamatAnakRW: '01',
+      alamatAnakDesa: 'Sudimampir',
+      alamatAnakKec: 'Balongan',
+      alamatAnakKab: 'Indramayu',
+      tempatTinggal: 'Bersama orang Tua',
+      transportasi: 'Motor',
+      noHp: '089666555333',
+      noKps: '',
+      namaAyah: 'andri aj',
+      namaIbu: 'arin',
+      nikAyah: '3125140101940002',
+      nikIbu: '3212143201970001',
+      tahunLahirAyah: '1993',
+      tahunLahirIbu: '1997',
+      pendidikanAyah: 'D4/S1',
+      pendidikanIbu: 'D4/S1',
+      pekerjaanAyah: 'Wiraswasta',
+      pekerjaanIbu: 'Wiraswasta',
+      alamatOrtuJalan: 'Blok Tajug Ds. Sudimampir',
+      alamatOrtuRT: '01',
+      alamatOrtuRW: '01',
+      alamatOrtuDesa: 'Sudimampir',
+      alamatOrtuKec: 'Balongan',
+      alamatOrtuKab: 'Indramayu',
+      penghasilanAyah: 'Rp. 100.000 - Rp.1.000.000',
+      penghasilanIbu: 'Rp. 100.000 - Rp.1.000.000',
+      keteranganAyah: 'Masih Hidup',
+      keteranganIbu: 'Masih Hidup',
+      anakKe: '1',
+      dariBersaudara: '2',
+      jumlahSaudara: '2',
+      statusOrtu: 'Keduanya Masih Ada',
+      cekPasFoto: false,
+      cekAkta: false,
+      cekKK: false,
+      cekSeragamOlahraga: false,
+      cekBayarDaftar: false,
+      cekKtpOrtu: false,
+      cekSeragamSekolah: false,
+      cekSpp: false,
+      lampiranFoto: '',
+      lampiranAkta: '',
+      lampiranKK: '',
+      lampiranKtp: '',
+      pemohonNama: '',
+      pemohonPekerjaan: '',
+      pemohonJalan: '',
+      pemohonDesa: '',
+      pemohonRtRw: '',
+      pemohonKec: '',
+      pemohonKab: '',
+      pemohonProv: '',
+      pemohonTelp: '',
+      biayaPendaftaran: '',
+      biayaPendidikan: '',
+      biayaBatik: '',
+      biayaSeragamSekolah: '',
+      biayaOlahraga: '',
+      biayaMajalah: '',
+      biayaAlatTulis: ''
+    };
+
+    let registrants = supabaseClient ? [] : [{ ...sampleRegistrant }];
+    // Mulai dengan formulir kosong & nomor otomatis (agar data pribadi siswa lain tidak terbuka sebelum Admin login)
+    let currentForm = createEmptyForm(supabaseClient ? '' : '4');
+    let activeTab = 'form';
+    let pageFilter = 'all';
+    let pendingConfirmAction = null;
+
+    // =====================================================================
+    // 3. FUNGSI PEMBANTU (FORMATTER, SANITASI, TOAST, MODAL)
+    // =====================================================================
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRupiahNumber(val) {
+      const num = parseInt(val, 10);
+      if (isNaN(num) || num <= 0) return '';
+      return num.toLocaleString('id-ID') + ',-';
+    }
+
+    function calculateTotalBiaya(data) {
+      const keys = [
+        'biayaPendaftaran',
+        'biayaPendidikan',
+        'biayaBatik',
+        'biayaSeragamSekolah',
+        'biayaOlahraga',
+        'biayaMajalah',
+        'biayaAlatTulis'
+      ];
+      return keys.reduce((sum, key) => {
+        const v = parseInt(data[key], 10);
+        return sum + (isNaN(v) || v < 0 ? 0 : v);
+      }, 0);
+    }
+
+    function formatTanggalShort(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}/${parts[0]}`;
+    }
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '';
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = parseInt(parts[2], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const y = parts[0];
+      return `${d} ${bulan[m] || ''} ${y}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-sky-600' : 'bg-emerald-600';
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-up pointer-events-auto flex items-center justify-between gap-2`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openConfirmModal(title, message, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmAction = onYes;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    // =====================================================================
+    // 4. AUTENTIKASI ADMIN & OPERASI DATABASE SUPABASE
+    // =====================================================================
+
+    function updateConnectionAndAuthUI() {
+      const badge = document.getElementById('db-status-badge');
+      const demoBanner = document.getElementById('demo-banner');
+      const btnDesktop = document.getElementById('auth-btn-desktop');
+      const btnMobile = document.getElementById('auth-btn-mobile');
+      const loginGate = document.getElementById('panitia-login-gate');
+      const listContent = document.getElementById('panitia-list-content');
+      const btnRefresh = document.getElementById('btn-refresh-db');
+      const badgeCount = document.getElementById('badge-count');
+      const demoHintGate = document.getElementById('demo-admin-hint');
+      const demoHintModal = document.getElementById('modal-demo-admin-hint');
+      const isAdmin = isAdminAuthenticated();
+
+      // Tombol Login/Keluar Admin selalu tersedia di Mode Demo maupun Mode Online
+      btnDesktop.classList.remove('hidden');
+      btnMobile.classList.remove('hidden');
+
+      if (!supabaseClient) {
+        demoBanner.classList.remove('hidden');
+        btnRefresh.classList.add('hidden');
+        if (demoHintGate) demoHintGate.classList.remove('hidden');
+        if (demoHintModal) demoHintModal.classList.remove('hidden');
+      } else {
+        demoBanner.classList.add('hidden');
+        btnRefresh.classList.remove('hidden');
+        if (demoHintGate) demoHintGate.classList.add('hidden');
+        if (demoHintModal) demoHintModal.classList.add('hidden');
+      }
+
+      if (isAdmin) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${supabaseClient ? 'Admin Online' : 'Admin (Demo Lokal)'}`;
+        btnDesktop.innerHTML = 'Keluar Admin';
+        btnDesktop.className = 'hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition whitespace-nowrap';
+        btnMobile.textContent = 'Keluar Admin';
+        btnMobile.className = 'px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 transition';
+        loginGate.classList.add('hidden');
+        listContent.classList.remove('hidden');
+        badgeCount.textContent = registrants.length;
+      } else {
+        if (supabaseClient) {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Online (Supabase)';
+        } else {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Mode Demo Lokal';
+        }
+        btnDesktop.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Login Admin
+        `;
+        btnDesktop.className = 'hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap';
+        btnMobile.textContent = 'Login Admin';
+        btnMobile.className = 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition';
+        loginGate.classList.remove('hidden');
+        listContent.classList.add('hidden');
+        badgeCount.textContent = '🔒';
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('modal-login-email')?.focus(), 100);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    async function handleHeaderAuthClick() {
+      if (isAdminAuthenticated()) {
+        if (supabaseClient) {
+          try {
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+            registrants = [];
+          } catch (err) {
+            showToast('Gagal keluar: ' + err.message, 'error');
+            return;
+          }
+        } else {
+          isDemoAdminLoggedIn = false;
+        }
+        hasPublicSubmittedCurrent = false;
+        currentForm = createEmptyForm(supabaseClient ? '' : getNextRegistrationNumber());
+        populateFormInputs();
+        updateConnectionAndAuthUI();
+        renderListTable();
+        showToast('Berhasil keluar dari akun Admin.', 'info');
+      } else {
+        openLoginModal();
+      }
+    }
+
+    async function submitLoginForm(source) {
+      const emailEl = document.getElementById(`${source}-login-email`);
+      const passEl = document.getElementById(`${source}-login-password`);
+      const btnEl = document.getElementById(`${source}-login-btn`);
+      const email = emailEl.value.trim();
+      const password = passEl.value;
+
+      if (!email || !password) {
+        showToast('Mohon isi email dan password Admin.', 'error');
+        return;
+      }
+
+      // Batasi secara ketat hanya email Admin yang diizinkan
+      if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        showToast('Akses ditolak: Hanya akun Admin yang dapat masuk.', 'error');
+        return;
+      }
+
+      // MODE DEMO LOKAL
+      if (!supabaseClient) {
+        if (password !== DEMO_ADMIN_PASSWORD) {
+          showToast('Password Admin salah.', 'error');
+          return;
+        }
+        isDemoAdminLoggedIn = true;
+        passEl.value = '';
+        if (source === 'modal') closeLoginModal();
+        updateConnectionAndAuthUI();
+        renderListTable();
+        showToast('Berhasil masuk sebagai Admin (Mode Demo Lokal).');
+        return;
+      }
+
+      // MODE ONLINE SUPABASE
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = 'Memproses...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        if (!data?.user?.email || data.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+          await supabaseClient.auth.signOut();
+          showToast('Akses ditolak: Akun ini bukan akun Admin.', 'error');
+          return;
+        }
+
+        currentUser = data.user;
+        passEl.value = '';
+        if (source === 'modal') closeLoginModal();
+        updateConnectionAndAuthUI();
+        showToast(`Selamat datang, Admin (${currentUser.email})!`);
+        await loadRegistrantsFromSupabase();
+      } catch (err) {
+        showToast('Login gagal: Email atau password Admin salah.', 'error');
+        console.error('Supabase auth error:', err);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    }
+
+    async function loadRegistrantsFromSupabase() {
+      if (!supabaseClient || !isAdminAuthenticated()) return;
+      const subtitle = document.getElementById('list-subtitle');
+      if (subtitle) subtitle.textContent = 'Memuat data pendaftar dari Supabase...';
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        registrants = (data || []).map((row) => ({
+          ...createEmptyForm(''),
+          ...(row.data_lengkap || {}),
+          id: row.id,
+          noPendaftaran: row.no_pendaftaran ?? row.data_lengkap?.noPendaftaran ?? '',
+          tahunAjaran: row.tahun_ajaran ?? row.data_lengkap?.tahunAjaran ?? '2027/2028',
+          namaLengkap: row.nama_lengkap ?? row.data_lengkap?.namaLengkap ?? '',
+          jenisKelamin: row.jenis_kelamin ?? row.data_lengkap?.jenisKelamin ?? 'Laki-Laki',
+          noHp: row.no_hp ?? row.data_lengkap?.noHp ?? ''
+        }));
+
+        if (subtitle) {
+          subtitle.textContent = `Menampilkan ${registrants.length} data pendaftar dari database online Supabase.`;
+        }
+        updateConnectionAndAuthUI();
+        renderListTable();
+      } catch (err) {
+        console.error('Gagal memuat data Supabase:', err);
+        showToast('Gagal memuat data dari Supabase. Cek tabel & aturan RLS.', 'error');
+        if (subtitle) subtitle.textContent = 'Gagal memuat data dari Supabase.';
+      }
+    }
+
+    function setSavingState(loading) {
+      isSaving = loading;
+      document.querySelectorAll('.save-btn-label').forEach((el) => {
+        el.textContent = loading ? 'Menyimpan...' : 'Simpan Data Pendaftar';
+      });
+      const btnTop = document.getElementById('btn-save-top');
+      const btnBottom = document.getElementById('btn-save-bottom');
+      if (btnTop) btnTop.disabled = loading;
+      if (btnBottom) btnBottom.disabled = loading;
+    }
+
+    // =====================================================================
+    // 5. SINKRONISASI FORMULIR & STATE
+    // =====================================================================
+
+    function populateFormInputs() {
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        const key = el.getAttribute('data-field');
+        el.value = currentForm[key] ?? '';
+      });
+      // Pastikan kolom Nomor Pendaftaran selalu terkunci (readonly)
+      const noInput = document.getElementById('input-no-pendaftaran');
+      if (noInput) {
+        noInput.readOnly = true;
+        noInput.placeholder = supabaseClient ? 'Otomatis saat disimpan' : 'Otomatis';
+      }
+      document.querySelectorAll('[data-check]').forEach((el) => {
+        const key = el.getAttribute('data-check');
+        el.checked = Boolean(currentForm[key]);
+      });
+
+      updateTotalBiayaUI();
+      updateEditBadge();
+      renderPrintPages();
+    }
+
+    function bindFormListeners() {
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        const fieldKey = el.getAttribute('data-field');
+        // Nomor Pendaftaran tidak boleh diubah oleh pengguna
+        if (fieldKey === 'noPendaftaran') return;
+
+        el.addEventListener('input', (e) => {
+          const key = e.target.getAttribute('data-field');
+          currentForm[key] = e.target.value;
+          hasPublicSubmittedCurrent = false;
+          updateTotalBiayaUI();
+          if (activeTab === 'preview') renderPrintPages();
+        });
+        el.addEventListener('change', (e) => {
+          const key = e.target.getAttribute('data-field');
+          currentForm[key] = e.target.value;
+          hasPublicSubmittedCurrent = false;
+          updateTotalBiayaUI();
+          renderPrintPages();
+        });
+      });
+
+      document.querySelectorAll('[data-check]').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const key = e.target.getAttribute('data-check');
+          currentForm[key] = e.target.checked;
+          hasPublicSubmittedCurrent = false;
+          if (key === 'cekPasFoto') currentForm.lampiranFoto = e.target.checked ? 'ada' : '';
+          if (key === 'cekAkta') currentForm.lampiranAkta = e.target.checked ? 'ada' : '';
+          if (key === 'cekKK') currentForm.lampiranKK = e.target.checked ? 'ada' : '';
+          if (key === 'cekKtpOrtu') currentForm.lampiranKtp = e.target.checked ? 'ada' : '';
+          populateFormInputs();
+        });
+      });
+    }
+
+    function updateTotalBiayaUI() {
+      const total = calculateTotalBiaya(currentForm);
+      document.getElementById('form-total-biaya').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function updateEditBadge() {
+      const badge = document.getElementById('edit-mode-badge');
+      if (currentForm.id) {
+        badge.textContent = `Mode Edit Data ${currentForm.noPendaftaran ? 'No. ' + currentForm.noPendaftaran : '(Tersimpan)'}`;
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = `Pendaftar Baru ${currentForm.noPendaftaran ? '(No. ' + currentForm.noPendaftaran + ')' : ''}`;
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      }
+    }
+
+    function copyAnakAddressToOrtu() {
+      currentForm.alamatOrtuJalan = currentForm.alamatAnakJalan;
+      currentForm.alamatOrtuRT = currentForm.alamatAnakRT;
+      currentForm.alamatOrtuRW = currentForm.alamatAnakRW;
+      currentForm.alamatOrtuDesa = currentForm.alamatAnakDesa;
+      currentForm.alamatOrtuKec = currentForm.alamatAnakKec;
+      currentForm.alamatOrtuKab = currentForm.alamatAnakKab;
+      populateFormInputs();
+      showToast('Alamat orang tua disamakan dengan alamat anak.', 'info');
+    }
+
+    function fillPemohonFrom(role) {
+      if (role === 'ayah') {
+        currentForm.pemohonNama = currentForm.namaAyah;
+        currentForm.pemohonPekerjaan = currentForm.pekerjaanAyah;
+      } else {
+        currentForm.pemohonNama = currentForm.namaIbu;
+        currentForm.pemohonPekerjaan = currentForm.pekerjaanIbu;
+      }
+      currentForm.pemohonJalan = currentForm.alamatOrtuJalan || currentForm.alamatAnakJalan;
+      currentForm.pemohonDesa = currentForm.alamatOrtuDesa || currentForm.alamatAnakDesa;
+      const rt = currentForm.alamatOrtuRT || currentForm.alamatAnakRT;
+      const rw = currentForm.alamatOrtuRW || currentForm.alamatAnakRW;
+      currentForm.pemohonRtRw = (rt || rw) ? `${rt || '..'} / ${rw || '..'}` : '';
+      currentForm.pemohonKec = currentForm.alamatOrtuKec || currentForm.alamatAnakKec;
+      currentForm.pemohonKab = currentForm.alamatOrtuKab || currentForm.alamatAnakKab;
+      currentForm.pemohonProv = currentForm.pemohonProv || 'Jawa Barat';
+      currentForm.pemohonTelp = currentForm.noHp;
+      populateFormInputs();
+      showToast(`Data pemohon diisi otomatis dari data ${role === 'ayah' ? 'Ayah' : 'Ibu'}.`, 'info');
+    }
+
+    function getNextRegistrationNumber() {
+      if (supabaseClient) return '';
+      let maxNum = 0;
+      registrants.forEach((r) => {
+        const n = parseInt(r.noPendaftaran, 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      return String(maxNum + 1);
+    }
+
+    function resetToNewForm() {
+      hasPublicSubmittedCurrent = false;
+      currentForm = createEmptyForm(supabaseClient ? '' : getNextRegistrationNumber());
+      populateFormInputs();
+      showToast('Formulir baru siap diisi.', 'info');
+    }
+
+    async function saveCurrentRegistration() {
+      if (isSaving) return false;
+      if (!currentForm.namaLengkap || !currentForm.namaLengkap.trim()) {
+        showToast('Mohon isi Nama Lengkap calon siswa terlebih dahulu.', 'error');
+        const input = document.querySelector('[data-field="namaLengkap"]');
+        if (input) input.focus();
+        return false;
+      }
+
+      const isAdmin = isAdminAuthenticated();
+
+      // MODE ONLINE SUPABASE
+      if (supabaseClient) {
+        setSavingState(true);
+        try {
+          // 1. Jika Admin mengedit data yang sudah ada -> pertahankan nomor pendaftaran aslinya
+          if (currentForm.id && isAdmin) {
+            const existing = registrants.find((r) => r.id === currentForm.id);
+            const lockedNo = existing?.noPendaftaran || currentForm.noPendaftaran;
+            const fullData = { ...currentForm, id: currentForm.id, noPendaftaran: lockedNo };
+            const { error } = await supabaseClient
+              .from(SUPABASE_TABLE)
+              .update({
+                tahun_ajaran: fullData.tahunAjaran || '2027/2028',
+                nama_lengkap: fullData.namaLengkap.trim(),
+                jenis_kelamin: fullData.jenisKelamin || 'Laki-Laki',
+                no_hp: fullData.noHp || null,
+                data_lengkap: fullData,
+                updated_at: new Date().toISOString()
+              })
+              .eq('id', currentForm.id);
+            if (error) throw error;
+
+            currentForm.noPendaftaran = lockedNo;
+            await loadRegistrantsFromSupabase();
+            populateFormInputs();
+            showToast(`Data "${fullData.namaLengkap}" (No. ${lockedNo}) berhasil diperbarui!`);
+            return true;
+          }
+
+          // 2. Pendaftaran BARU -> Panggil fungsi RPC Supabase agar Nomor Pendaftaran terisi otomatis berurutan
+          const { data: rpcData, error: rpcError } = await supabaseClient.rpc(SUPABASE_REGISTER_RPC, {
+            p_tahun_ajaran: currentForm.tahunAjaran || '2027/2028',
+            p_nama_lengkap: currentForm.namaLengkap.trim(),
+            p_jenis_kelamin: currentForm.jenisKelamin || 'Laki-Laki',
+            p_no_hp: currentForm.noHp || null,
+            p_data_lengkap: { ...currentForm }
+          });
+
+          if (rpcError) throw rpcError;
+
+          const resultRow = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+          const assignedNo = resultRow?.no_pendaftaran || '';
+          const assignedId = resultRow?.id || null;
+
+          currentForm.noPendaftaran = assignedNo;
+          if (isAdmin) {
+            currentForm.id = assignedId;
+            await loadRegistrantsFromSupabase();
+            showToast(`Pendaftar "${currentForm.namaLengkap}" tersimpan dengan No. Pendaftaran #${assignedNo}!`);
+          } else {
+            currentForm.id = null;
+            hasPublicSubmittedCurrent = true;
+            showToast(`Pendaftaran berhasil! Nomor Pendaftaran Anda: #${assignedNo}. Silakan cetak formulir.`);
+          }
+
+          populateFormInputs();
+          return true;
+        } catch (err) {
+          console.error('Error simpan Supabase:', err);
+          showToast('Gagal menyimpan ke Supabase: ' + (err.message || 'Pastikan SQL terbaru sudah dijalankan.'), 'error');
+          return false;
+        } finally {
+          setSavingState(false);
+        }
+      }
+
+      // MODE DEMO LOKAL (IN-MEMORY)
+      if (currentForm.id && isAdmin) {
+        const idx = registrants.findIndex((r) => r.id === currentForm.id);
+        if (idx !== -1) {
+          // Pertahankan nomor pendaftaran asli agar tidak bisa diubah
+          const lockedNo = registrants[idx].noPendaftaran;
+          currentForm.noPendaftaran = lockedNo;
+          registrants[idx] = { ...currentForm };
+        }
+        showToast(`Data "${currentForm.namaLengkap}" (No. ${currentForm.noPendaftaran}) diperbarui.`);
+      } else {
+        // Pendaftaran baru -> Nomor Pendaftaran diisi otomatis berurutan oleh sistem
+        const autoNo = getNextRegistrationNumber();
+        const newId = 'reg-' + Date.now();
+        currentForm.noPendaftaran = autoNo;
+        registrants.unshift({ ...currentForm, id: newId });
+
+        if (isAdmin) {
+          currentForm.id = newId;
+          showToast(`Pendaftar "${currentForm.namaLengkap}" tersimpan dengan No. #${autoNo}.`);
+        } else {
+          currentForm.id = null;
+          hasPublicSubmittedCurrent = true;
+          showToast(`Pendaftaran berhasil! Nomor Pendaftaran Anda: #${autoNo}.`);
+        }
+      }
+
+      populateFormInputs();
+      renderListTable();
+      return true;
+    }
+
+    async function openPreviewAndPrint(shouldSaveFirst) {
+      if (shouldSaveFirst) {
+        if (!isAdminAuthenticated() && hasPublicSubmittedCurrent) {
+          // Data baru saja dikirim & belum diubah: langsung cetak tanpa duplikasi
+        } else {
+          const ok = await saveCurrentRegistration();
+          if (!ok) return;
+        }
+      }
+      renderPrintPages();
+      switchTab('preview');
+      if (shouldSaveFirst) {
+        setTimeout(() => window.print(), 250);
+      }
+    }
+
+    // =====================================================================
+    // 6. RENDER PRATINJAU & CETAK 3 HALAMAN A4 (IDENTIK DENGAN FOTO)
+    // =====================================================================
+
+    function renderCheckboxCover(isChecked, label) {
+      return `
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="width:26px; height:26px; border:2px solid #22a06b; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:#fff;">
+            ${isChecked ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="3.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+          </div>
+          <span style="font-size:13px; color:#000; line-height:1.25;">${label}</span>
+        </div>
+      `;
+    }
+
+    function renderAdaBelum(val) {
+      if (val === 'ada') {
+        return `( <strong>ada</strong> / <span style="text-decoration:line-through; color:#666;">belum</span> )**`;
+      }
+      if (val === 'belum') {
+        return `( <span style="text-decoration:line-through; color:#666;">ada</span> / <strong>belum</strong> )**`;
+      }
+      return `( ada / belum )**`;
+    }
+
+    function dottedOrValue(val, dotFallback = '..............................................................................') {
+      if (val && String(val).trim() !== '') {
+        return `<span style="font-weight:500;">${escapeHtml(val)}</span>`;
+      }
+      return `<span style="color:#333;">${dotFallback}</span>`;
+    }
+
+    function renderPrintPages() {
+      const d = currentForm;
+      const totalBiaya = calculateTotalBiaya(d);
+
+      const alamatAnakLine1 = `${escapeHtml(d.alamatAnakJalan || '........................')} RT./ RW. ${escapeHtml(d.alamatAnakRT || '...')} / ${escapeHtml(d.alamatAnakRW || '...')}`;
+      const alamatAnakLine2 = `Ds./Kel. ${escapeHtml(d.alamatAnakDesa || '................')} Kec. ${escapeHtml(d.alamatAnakKec || '................')} Kab. ${escapeHtml(d.alamatAnakKab || '................')}`;
+
+      const alamatOrtuLine1 = `${escapeHtml(d.alamatOrtuJalan || '........................')} RT./ RW. ${escapeHtml(d.alamatOrtuRT || '...')} / ${escapeHtml(d.alamatOrtuRW || '...')}`;
+      const alamatOrtuLine2 = `Ds./Kel. ${escapeHtml(d.alamatOrtuDesa || '................')} Kec. ${escapeHtml(d.alamatOrtuKec || '................')} Kab. ${escapeHtml(d.alamatOrtuKab || '................')}`;
+
+      const ttlDisplay = (d.tempatLahir || d.tanggalLahir)
+        ? `${escapeHtml(d.tempatLahir || '-')}, ${escapeHtml(formatTanggalShort(d.tanggalLahir) || '-')}`
+        : '-';
+
+      const tglHal2 = d.tanggalDaftar ? `Indramayu, ${formatTanggalIndo(d.tanggalDaftar)}` : 'Indramayu, .............................';
+      const tglHal3 = d.tanggalDaftar ? `Indramayu, ${formatTanggalIndo(d.tanggalDaftar)}` : 'Indramayu, ............................. 202......';
+      const namaTtd = d.pemohonNama || d.namaAyah || d.namaIbu || '';
+
+      // HALAMAN 1: SAMPUL FORMULIR & KELENGKAPAN
+      const page1HTML = `
+        <div class="a4-page ${pageFilter !== 'all' && pageFilter !== '1' ? 'print-hidden-page hidden' : ''}" style="padding:10mm 14mm;">
+          <div style="border:3px solid #0b6fb5; border-radius:28px; height:277mm; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:12mm 12mm 8mm 12mm; box-sizing:border-box;">
+            <div class="watermark-layer" style="top:38mm;">
+              <div style="width:142mm; height:142mm;">
+                ${getLogoTKSVG('width="100%" height="100%"', 'wm1')}
+              </div>
+            </div>
+
+            <div class="page-content" style="text-align:center;">
+              <div style="width:32mm; height:32mm; margin:0 auto 10mm auto;">
+                ${getLogoTKSVG('width="100%" height="100%"', 'top1')}
+              </div>
+
+              <div style="color:#0b6fb5; font-size:18pt; font-weight:800; letter-spacing:0.3px; line-height:1.25;">
+                PANITIA PENERIMAAN SISWA BARU
+              </div>
+              <div style="color:#16a34a; font-size:15.5pt; font-weight:800; letter-spacing:0.2px; margin-top:4px; line-height:1.25;">
+                TAMAN KANAK-KANAK (TK) AL-ISHLAH BINA AULADIKA
+              </div>
+
+              <div style="color:#000; font-size:21pt; font-weight:900; margin-top:11mm; letter-spacing:0.5px;">
+                TAHUN AJARAN ${escapeHtml(d.tahunAjaran || '2027/2028')}
+              </div>
+
+              <div style="width:74mm; margin:8mm auto 0 auto; border:1px solid #334155; background:rgba(255,255,255,0.65);">
+                <div style="background:#8cc63f; color:#ffffff; font-weight:700; font-size:11pt; padding:5px 8px; border-bottom:1px solid #334155;">
+                  NOMOR PENDAFTARAN
+                </div>
+                <div style="font-size:20pt; font-weight:800; color:#000; padding:8px 8px; min-height:44px; display:flex; align-items:center; justify-content:center;">
+                  ${escapeHtml(d.noPendaftaran || '')}
+                </div>
+              </div>
+
+              <div style="margin-top:10mm; font-size:12pt; font-weight:800; color:#000;">
+                NAMA CALON SISWA
+              </div>
+              <table style="width:100%; border-collapse:collapse; margin-top:4px; background:rgba(255,255,255,0.55);">
+                <tr>
+                  <td style="border:1px solid #475569; padding:7px 10px; text-align:center; font-size:16pt; font-weight:800; height:36px;">
+                    ${escapeHtml(d.namaLengkap || '')}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #475569; padding:4px 10px; text-align:center; font-size:10.5pt; font-weight:700;">
+                    JENIS KELAMIN :
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #475569; padding:5px 10px; text-align:center; font-size:12.5pt; font-weight:700; height:28px;">
+                    ${escapeHtml(d.jenisKelamin || '')}
+                  </td>
+                </tr>
+              </table>
+              <div style="font-size:9pt; font-style:italic; margin-top:4px; color:#111;">
+                (Tiap kotak diisi dengan 1 karakter/huruf)
+              </div>
+
+              <div style="margin-top:8mm; font-size:11.5pt; font-weight:800; color:#000;">
+                ALAMAT :
+              </div>
+              <div style="border:1px solid #475569; padding:6px 10px; margin-top:3px; font-size:11pt; font-weight:600; min-height:28px; background:rgba(255,255,255,0.55);">
+                ${escapeHtml(d.alamatAnakJalan || '')}
+              </div>
+
+              <div style="margin-top:15mm; font-size:11.5pt; font-weight:800; color:#000; margin-bottom:10px;">
+                KELENGKAPAN :
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0 14px; text-align:left; padding:0 4mm;">
+                <div>
+                  ${renderCheckboxCover(d.cekPasFoto, 'Pas photo 3 x 4 cm jumlah 5 lembar')}
+                  ${renderCheckboxCover(d.cekAkta, 'Akta Kelahiran / Surat Ket. Lahir')}
+                  ${renderCheckboxCover(d.cekKK, 'Kartu Keluarga (KK)')}
+                  ${renderCheckboxCover(d.cekSeragamOlahraga, 'Pelunasan Seragam Olah Raga')}
+                </div>
+                <div>
+                  ${renderCheckboxCover(d.cekBayarDaftar, 'Pembayaran Pendaftaran')}
+                  ${renderCheckboxCover(d.cekKtpOrtu, 'KTP Orang Tua (Ayah & Ibu/Wali)')}
+                  ${renderCheckboxCover(d.cekSeragamSekolah, 'Pelunasan Seragam Sekolah')}
+                  ${renderCheckboxCover(d.cekSpp, 'SPP Bulan Pertama')}
+                </div>
+              </div>
+            </div>
+
+            <div class="page-content" style="text-align:center; font-size:10.2pt; font-weight:700; color:#000; line-height:1.4; padding-top:4mm;">
+              <div>Jl. Raya Sudimampir – Balongan Po Box 06 Balongan Indramayu 45285</div>
+              <div>Telp. 0234 – 353074 e-mail : <span style="color:#1d4ed8; text-decoration:underline;">tkalishlahbinaauladika@gmail.com</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 2: FORMULIR PENERIMAAN PESERTA DIDIK BARU
+      const page2HTML = `
+        <div class="a4-page ${pageFilter !== 'all' && pageFilter !== '2' ? 'print-hidden-page hidden' : ''}" style="padding:10mm 14mm 10mm 16mm;">
+          <div class="watermark-layer" style="top:15mm;">
+            <div style="width:136mm; height:136mm;">
+              ${getLogoTKSVG('width="100%" height="100%"', 'wm2')}
+            </div>
+          </div>
+
+          <div class="page-content" style="font-size:9.8pt; line-height:1.36; color:#000;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="width:22mm; height:22mm; flex-shrink:0;">
+                ${getLogoTKSVG('width="100%" height="100%"', 'kopLeft')}
+              </div>
+              <div style="text-align:center; flex:1;">
+                <div style="font-size:12.5pt; font-weight:800; letter-spacing:0.3px;">YAYASAN AL-ISHLAH TAJUG</div>
+                <div style="font-size:13.8pt; font-weight:900; font-family:'Arial Narrow', Arial, sans-serif; letter-spacing:0.2px;">
+                  TAMAN KANAK-KANAK (TK) AL-ISHLAH BINA AULADIKA
+                </div>
+                <div style="font-size:10.5pt; font-weight:800;">SUDIMAMPIR – BALONGAN - INDRAMAYU</div>
+                <div style="font-size:8.3pt; margin-top:2px;">
+                  Jl. Raya Sudimampir – Tajug Kec. Balongan – Indramayu 45285 Tlp. 353074,353028
+                </div>
+                <div style="font-size:8.3pt;">Email : tkalishlahbinaauladika@gmail.com</div>
+              </div>
+              <div style="width:22mm; height:22mm; flex-shrink:0;">
+                ${getLogoYayasanSVG('width="100%" height="100%"', 'kopRight')}
+              </div>
+            </div>
+            <div class="kop-divider"></div>
+
+            <div style="text-align:center; font-size:12pt; font-weight:800; line-height:1.3; margin-bottom:10px;">
+              <div>FORMULIR PENERIMAAN PESERTA DIDIK BARU</div>
+              <div>TAHUN AJARAN ${escapeHtml(d.tahunAjaran || '2027/2028')}</div>
+            </div>
+
+            <div style="font-weight:800; margin-top:6px; margin-bottom:3px;">A. &nbsp; KETERANGAN CALON PESERTA DIDIK</div>
+            <table style="width:100%; border-collapse:collapse; font-size:9.6pt;">
+              <tr>
+                <td style="width:24px; padding-left:14px; vertical-align:top;">1.</td>
+                <td style="width:205px; vertical-align:top;">Nama Lengkap</td>
+                <td style="width:12px; vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.namaLengkap)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">2.</td>
+                <td style="vertical-align:top;">Nama Panggilan</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.namaPanggilan)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">3.</td>
+                <td style="vertical-align:top;">Jenis Kelamin</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.jenisKelamin)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">4.</td>
+                <td style="vertical-align:top;">NIK (Nomor Induk Kependudukan)</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.nikAnak)} ${d.nikAnak ? '(16 digit)' : '........................................ (16 digit)'}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">5.</td>
+                <td style="vertical-align:top;">Tempat, Tgl. Bln. Thn. Lahir</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${ttlDisplay}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">6.</td>
+                <td style="vertical-align:top;">Agama</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.agama)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">7.</td>
+                <td style="vertical-align:top;">Alamat Tempat Tinggal</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">
+                  <div>${alamatAnakLine1}</div>
+                  <div>${alamatAnakLine2}</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">8.</td>
+                <td style="vertical-align:top;">Tempat Tinggal</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.tempatTinggal)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">9.</td>
+                <td style="vertical-align:top;">Mode Transportasi Ke Sekolah</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.transportasi)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">10.</td>
+                <td style="vertical-align:top;">No. Telp. / Hp. yang bisa dihubungi</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${escapeHtml(d.noHp)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">11.</td>
+                <td style="vertical-align:top;">No. KPS / KKS (jika menerima)</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">${d.noKps ? escapeHtml(d.noKps) : '............................................................'}</td>
+              </tr>
+            </table>
+
+            <div style="font-weight:800; margin-top:10px; margin-bottom:3px;">B. &nbsp; KETERANGAN ORANG TUA KANDUNG</div>
+            <table style="width:100%; border-collapse:collapse; font-size:9.6pt;">
+              <tr>
+                <td style="width:24px; padding-left:14px; vertical-align:top;">1.</td>
+                <td style="width:205px; vertical-align:top;">Nama Lengkap</td>
+                <td style="width:12px;"></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.namaAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.namaIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">2.</td>
+                <td>NIK Orang TUA</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.nikAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.nikIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">3.</td>
+                <td>Tahun Lahir</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.tahunLahirAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.tahunLahirIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">4.</td>
+                <td>Pendidikan Terakhir</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.pendidikanAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.pendidikanIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">5.</td>
+                <td>Pekerjaan</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.pekerjaanAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.pekerjaanIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">6.</td>
+                <td style="vertical-align:top;">Alamat Tempat Tinggal</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="vertical-align:top;">
+                  <div>${alamatOrtuLine1}</div>
+                  <div>${alamatOrtuLine2}</div>
+                </td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">7.</td>
+                <td>Penghasilan rata-rata perbulan (Rp)</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.penghasilanAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.penghasilanIbu)}</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px; vertical-align:top;">8.</td>
+                <td>Keterangan</td>
+                <td>:</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">a. &nbsp; Ayah</td>
+                <td>:</td>
+                <td>${escapeHtml(d.keteranganAyah)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="padding-left:8px;">b. &nbsp; Ibu</td>
+                <td>:</td>
+                <td>${escapeHtml(d.keteranganIbu)}.</td>
+              </tr>
+
+              <tr>
+                <td style="padding-left:14px;">9.</td>
+                <td>Anak ke</td>
+                <td>:</td>
+                <td>${escapeHtml(d.anakKe || '...')} dari ${escapeHtml(d.dariBersaudara || '...')} bersaudara</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px;">10.</td>
+                <td>Jumlah Saudara Kandung</td>
+                <td>:</td>
+                <td>${escapeHtml(d.jumlahSaudara || '...')} orang.</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px;">11.</td>
+                <td>Orang Tua</td>
+                <td>:</td>
+                <td>${escapeHtml(d.statusOrtu)}</td>
+              </tr>
+            </table>
+
+            <div style="font-weight:800; margin-top:12px; margin-bottom:4px;">C. &nbsp; LAMPIRAN YANG DISERAHKAN BERSAMA FORMULIR PENDAFTARAN</div>
+            <table style="width:100%; border-collapse:collapse; font-size:9.5pt;">
+              <tr>
+                <td style="width:24px; padding-left:14px;">1.</td>
+                <td style="width:205px;">Pas photo 3 x 4 cm</td>
+                <td style="width:12px;">:</td>
+                <td style="width:155px;">5 lembar (berwarna).</td>
+                <td>${renderAdaBelum(d.lampiranFoto)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px;">2.</td>
+                <td>Akta Kelahiran / Surat Ket. Lahir</td>
+                <td>:</td>
+                <td>2 lembar (photo copy).</td>
+                <td>${renderAdaBelum(d.lampiranAkta)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px;">3.</td>
+                <td>Kartu Keluarga (KK)</td>
+                <td>:</td>
+                <td>2 lembar (photo copy).</td>
+                <td>${renderAdaBelum(d.lampiranKK)}</td>
+              </tr>
+              <tr>
+                <td style="padding-left:14px;">4.</td>
+                <td>KTP Orang Tua (Ayah &amp; Ibu/Wali)</td>
+                <td>:</td>
+                <td>1 lembar (photo copy).</td>
+                <td>${renderAdaBelum(d.lampiranKtp)}</td>
+              </tr>
+            </table>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:14px; font-size:9.3pt;">
+              <div style="line-height:1.4;">
+                <div>Keterangan :</div>
+                <div>** = Di isi oleh Panitia PPDB.</div>
+                <div>Isilah data dengan benar dan jelas.</div>
+              </div>
+              <div style="text-align:center; width:250px;">
+                <div>${tglHal2}</div>
+                <div>Diketahui oleh</div>
+                <div>Orang Tua / Wali Murid Calon Peserta Didik,</div>
+                <div style="height:52px;"></div>
+                <div style="font-weight:700;">
+                  ${namaTtd ? `(${escapeHtml(namaTtd)})` : '.......................................................'}
+                </div>
+                <div style="font-size:8pt; font-style:italic; margin-top:2px;">(Isi dengan nama jelas)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 3: SURAT PERMOHONAN
+      const page3HTML = `
+        <div class="a4-page ${pageFilter !== 'all' && pageFilter !== '3' ? 'print-hidden-page hidden' : ''}" style="padding:18mm 20mm 16mm 22mm;">
+          <div class="watermark-layer" style="top:14mm;">
+            <div style="width:138mm; height:138mm;">
+              ${getLogoTKSVG('width="100%" height="100%"', 'wm3')}
+            </div>
+          </div>
+
+          <div class="page-content" style="font-size:10.8pt; line-height:1.52; color:#000;">
+            <div style="text-align:center; font-size:14pt; font-weight:800; text-decoration:underline; letter-spacing:0.5px; margin-bottom:18px;">
+              SURAT PERMOHONAN
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <div>Kepada yang terhormat</div>
+              <div>Kepala Sekolah TK AL-ISHLAH BINA AULADIKA</div>
+              <div>Sudimampir – Balongan – Indramayu</div>
+            </div>
+
+            <div style="font-style:italic; margin-bottom:12px;">Assalamu’alaikum Wr. Wb.</div>
+
+            <div style="margin-bottom:8px;">
+              Dengan segala kerendahan hati, saya yang bertanda tangan di bawah ini:
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+              <tr>
+                <td style="width:100px; vertical-align:top;">Nama</td>
+                <td style="width:14px; vertical-align:top;">:</td>
+                <td colspan="2">${dottedOrValue(d.pemohonNama, '.....................................................................................................')}</td>
+              </tr>
+              <tr>
+                <td style="vertical-align:top;">Pekerjaan</td>
+                <td style="vertical-align:top;">:</td>
+                <td colspan="2">${dottedOrValue(d.pemohonPekerjaan, '.....................................................................................................')}</td>
+              </tr>
+              <tr>
+                <td style="vertical-align:top;">Alamat</td>
+                <td style="vertical-align:top;">:</td>
+                <td style="width:128px; vertical-align:top;">Jalan</td>
+                <td>: ${dottedOrValue(d.pemohonJalan, '........................................................................')}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+                <td>Desa/Kelurahan</td>
+                <td>
+                  : ${dottedOrValue(d.pemohonDesa, '..............................................')}
+                  &nbsp;RT/RW : ${dottedOrValue(d.pemohonRtRw, '..................')}
+                </td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+                <td>Kecamatan</td>
+                <td>: ${dottedOrValue(d.pemohonKec, '........................................................................')}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+                <td>Kabupaten/Kota</td>
+                <td>: ${dottedOrValue(d.pemohonKab, '........................................................................')}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+                <td>Provinsi</td>
+                <td>: ${dottedOrValue(d.pemohonProv, '........................................................................')}</td>
+              </tr>
+              <tr>
+                <td>Telp.</td>
+                <td>:</td>
+                <td colspan="2">${dottedOrValue(d.pemohonTelp, '.....................................................................................................')}</td>
+              </tr>
+            </table>
+
+            <p style="margin:0 0 12px 0; text-align:justify;">
+              memohon agar kiranya nama Putra/Putri kami yang tertulis dalam formulir${d.namaLengkap ? ` (<strong>${escapeHtml(d.namaLengkap)}</strong>)` : ''} diterima sebagai Murid di TK AL-ISHLAH BINA AULADIKA, Sudimampir – Balongan – Indramayu.
+            </p>
+
+            <div style="margin-bottom:8px;">Bersama ini pula saya sanggup membayar :</div>
+
+            <table style="width:82%; border-collapse:collapse; margin-left:6px; margin-bottom:14px;">
+              <tr>
+                <td style="width:24px; padding:3px 0;">a.</td>
+                <td style="width:190px; padding:3px 0;">Uang Pendaftaran</td>
+                <td style="width:30px; padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaPendaftaran), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">b.</td>
+                <td style="padding:3px 0;">Uang Pendidikan</td>
+                <td style="padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaPendidikan), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">c.</td>
+                <td style="padding:3px 0;">Uang Seragam Batik</td>
+                <td style="padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaBatik), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">d.</td>
+                <td style="padding:3px 0;">Uang Seragam Sekolah</td>
+                <td style="padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaSeragamSekolah), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">e.</td>
+                <td style="padding:3px 0;">Uang Seragam Olahraga</td>
+                <td style="padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaOlahraga), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">f.</td>
+                <td style="padding:3px 0;">Uang Majalah</td>
+                <td style="padding:3px 0;">Rp</td>
+                <td style="padding:3px 0;">${dottedOrValue(formatRupiahNumber(d.biayaMajalah), '...........................................')}</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">g.</td>
+                <td style="padding:3px 0; border-bottom:1.5px solid #000;">Alat Tulis</td>
+                <td style="padding:3px 0; border-bottom:1.5px solid #000;">Rp</td>
+                <td style="padding:3px 0; border-bottom:1.5px solid #000;">
+                  ${dottedOrValue(formatRupiahNumber(d.biayaAlatTulis), '...........................................')}
+                  <span style="float:right; font-weight:700; margin-right:-14px;">+</span>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding-top:6px;"></td>
+                <td style="padding-top:6px; font-weight:800;">Jumlah</td>
+                <td style="padding-top:6px; font-weight:800;">Rp</td>
+                <td style="padding-top:6px; font-weight:800;">
+                  ${totalBiaya > 0 ? formatRupiahNumber(totalBiaya) : '...........................................'}
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:0 0 12px 0; text-align:justify;">
+              Kemudian untuk itu, dalam rangka menjaga kelancaran pendidikan dan pengajaran di sekolah ini maka saya sanggup untuk membayar syahriyah (Uang Pendidikan) selambat-lambatnya pada tanggal 10 pada tiap bulannya.
+            </p>
+
+            <p style="margin:0 0 12px 0;">
+              Demikian surat permohonan ini saya buat, atas terkabulnya permohonan ini saya ucapkan terima kasih.
+            </p>
+
+            <div style="margin-bottom:22px;">
+              <div>Wabillahittaufiq wal Hidayah,</div>
+              <div>Wassalamu’alaikum Wr. Wb.</div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <div style="text-align:center; width:275px;">
+                <div>${tglHal3}</div>
+                <div>Diketahui oleh</div>
+                <div>Orang Tua / Wali Murid Calon Peserta Didik,</div>
+                <div style="height:64px;"></div>
+                <div style="font-weight:700;">
+                  ${namaTtd ? `(${escapeHtml(namaTtd)})` : '.......................................................'}
+                </div>
+                <div style="font-size:8.5pt; font-style:italic; margin-top:2px;">(Isi dengan nama jelas)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('print-area').innerHTML = page1HTML + page2HTML + page3HTML;
+    }
+
+    // =====================================================================
+    // 7. NAVIGASI TAB & FILTER HALAMAN
+    // =====================================================================
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['form', 'preview', 'list'].forEach((t) => {
+        const section = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`btn-tab-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      if (tabName === 'preview') renderPrintPages();
+      if (tabName === 'list') {
+        updateConnectionAndAuthUI();
+        if (isAdminAuthenticated()) {
+          if (supabaseClient) {
+            loadRegistrantsFromSupabase();
+          } else {
+            renderListTable();
+          }
+        }
+      }
+    }
+
+    function setPageFilter(filter) {
+      pageFilter = filter;
+      ['all', '1', '2', '3'].forEach((f) => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderPrintPages();
+    }
+
+    // =====================================================================
+    // 8. MANAJEMEN DAFTAR PENDAFTAR & EKSPOR CSV
+    // =====================================================================
+
+    function countCompletedDocs(r) {
+      const checks = [
+        r.cekPasFoto, r.cekAkta, r.cekKK, r.cekSeragamOlahraga,
+        r.cekBayarDaftar, r.cekKtpOrtu, r.cekSeragamSekolah, r.cekSpp
+      ];
+      return checks.filter(Boolean).length;
+    }
+
+    function renderListTable() {
+      const tbody = document.getElementById('registrants-tbody');
+      const emptyState = document.getElementById('empty-list-state');
+
+      // Kunci total tabel daftar pendaftaran jika bukan Admin
+      if (!isAdminAuthenticated()) {
+        if (tbody) tbody.innerHTML = '';
+        return;
+      }
+
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      document.getElementById('badge-count').textContent = registrants.length;
+
+      const filtered = registrants.filter((r) => {
+        if (!query) return true;
+        return (
+          (r.namaLengkap || '').toLowerCase().includes(query) ||
+          (r.noPendaftaran || '').toLowerCase().includes(query) ||
+          (r.namaAyah || '').toLowerCase().includes(query) ||
+          (r.namaIbu || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map((r) => {
+        const done = countCompletedDocs(r);
+        const pctColor = done === 8 ? 'bg-emerald-100 text-emerald-800' : done >= 4 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">#${escapeHtml(r.noPendaftaran || '-')}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900">${escapeHtml(r.namaLengkap)}</div>
+              <div class="text-xs text-slate-500">NIK: ${escapeHtml(r.nikAnak || '-')}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(r.jenisKelamin)}</td>
+            <td class="py-3.5 px-4">
+              <div class="text-slate-800">${escapeHtml(r.namaAyah || '-')}</div>
+              <div class="text-xs text-slate-500">Ibu: ${escapeHtml(r.namaIbu || '-')}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">${escapeHtml(r.noHp || '-')}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${pctColor}">${done}/8 Berkas</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="loadRegistrant('${escapeHtml(r.id)}', 'form')"
+                class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
+                Edit
+              </button>
+              <button type="button" onclick="loadRegistrant('${escapeHtml(r.id)}', 'preview')"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                Cetak
+              </button>
+              <button type="button" onclick="requestDeleteRegistrant('${escapeHtml(r.id)}')"
+                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadRegistrant(id, targetTab) {
+      if (!isAdminAuthenticated()) {
+        showToast('Akses ditolak: Hanya Admin yang dapat membuka daftar pendaftar.', 'error');
+        return;
+      }
+      const found = registrants.find((r) => r.id === id);
+      if (!found) return;
+      currentForm = { ...found };
+      populateFormInputs();
+      switchTab(targetTab);
+      showToast(`Membuka data "${found.namaLengkap}".`, 'info');
+    }
+
+    function requestDeleteRegistrant(id) {
+      if (!isAdminAuthenticated()) {
+        showToast('Akses ditolak: Hanya Admin yang dapat menghapus data.', 'error');
+        return;
+      }
+      const found = registrants.find((r) => r.id === id);
+      if (!found) return;
+      openConfirmModal(
+        'Hapus Data Pendaftar?',
+        `Data calon siswa "${found.namaLengkap}" (No. ${found.noPendaftaran || '-'}) akan dihapus secara permanen.`,
+        async () => {
+          if (supabaseClient && isAdminAuthenticated()) {
+            try {
+              const { error } = await supabaseClient
+                .from(SUPABASE_TABLE)
+                .delete()
+                .eq('id', id);
+              if (error) throw error;
+              if (currentForm.id === id) {
+                currentForm = createEmptyForm('');
+                populateFormInputs();
+              }
+              await loadRegistrantsFromSupabase();
+              showToast('Data pendaftar berhasil dihapus dari Supabase.');
+            } catch (err) {
+              console.error('Error hapus Supabase:', err);
+              showToast('Gagal menghapus data: ' + err.message, 'error');
+            }
+            return;
+          }
+
+          // Mode Lokal
+          registrants = registrants.filter((r) => r.id !== id);
+          if (currentForm.id === id) {
+            currentForm = createEmptyForm(getNextRegistrationNumber());
+            populateFormInputs();
+          }
+          renderListTable();
+          showToast('Data pendaftar berhasil dihapus.');
+        }
+      );
+    }
+
+    function exportToCSV() {
+      if (!isAdminAuthenticated()) {
+        showToast('Akses ditolak: Hanya akun Admin yang dapat mengunduh data pendaftar.', 'error');
+        return;
+      }
+      if (registrants.length === 0) {
+        showToast('Tidak ada data untuk diekspor.', 'error');
+        return;
+      }
+      const headers = [
+        'No Pendaftaran', 'Tahun Ajaran', 'Nama Lengkap', 'Nama Panggilan', 'Jenis Kelamin',
+        'NIK Anak', 'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Alamat Jalan', 'RT', 'RW',
+        'Desa', 'Kecamatan', 'Kabupaten', 'No HP', 'Nama Ayah', 'Pekerjaan Ayah',
+        'Nama Ibu', 'Pekerjaan Ibu', 'Total Biaya Kesanggupan'
+      ];
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = registrants.map((r) => [
+        r.noPendaftaran, r.tahunAjaran, r.namaLengkap, r.namaPanggilan, r.jenisKelamin,
+        r.nikAnak, r.tempatLahir, r.tanggalLahir, r.agama, r.alamatAnakJalan, r.alamatAnakRT, r.alamatAnakRW,
+        r.alamatAnakDesa, r.alamatAnakKec, r.alamatAnakKab, r.noHp, r.namaAyah, r.pekerjaanAyah,
+        r.namaIbu, r.pekerjaanIbu, calculateTotalBiaya(r)
+      ].map(csvCell).join(','));
+
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Data_PPDB_TK_Al_Ishlah_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Data berhasil diekspor ke file CSV!');
+    }
+
+    // =====================================================================
+    // 9. INISIALISASI APLIKASI & SESI SUPABASE
+    // =====================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('header-logo-container').innerHTML = getLogoTKSVG('width="100%" height="100%"', 'hdr');
+      bindFormListeners();
+      populateFormInputs();
+      updateConnectionAndAuthUI();
+
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          const sessionUser = data?.session?.user || null;
+          if (sessionUser && sessionUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+            currentUser = sessionUser;
+          } else if (sessionUser) {
+            // Keluarkan otomatis jika sesi bukan akun Admin
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+          }
+          updateConnectionAndAuthUI();
+          if (isAdminAuthenticated()) {
+            await loadRegistrantsFromSupabase();
+          }
+
+          supabaseClient.auth.onAuthStateChange((_event, session) => {
+            const u = session?.user || null;
+            currentUser = (u && u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) ? u : null;
+            updateConnectionAndAuthUI();
+          });
+        } catch (err) {
+          console.error('Gagal mengecek sesi Supabase:', err);
+        }
+      } else {
+        renderListTable();
+      }
+
+      switchTab('form');
+    });
+  </script>
+</body>
+</html>
